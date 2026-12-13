@@ -1,0 +1,21 @@
+id: ガンマ
+name: ガンマ商事
+cluster: 3
+tier: "○"
+axes: {w: 4, f: 4, m: 4, e: 3, r: 4}
+lane: active
+stage: 二次面接
+next_action: "1/14 14:00 二次面接"
+deadlines:
+- {date: "2027-01-14T14:00:00+09:00", label: 二次面接, kind: interview}
+deadline_status:
+  state: confirmed
+  checked: "2027-01-12"
+  source: 面接の案内メール
+win_path: 物流の現場を、データで1つずつ楽にしたい（架空のサンプル）
+flags: []
+note: |
+  架空の会社（サンプル）。
+documents:
+- {type: ES, question: 志望動機200字, file: companies/ガンマ商事/entries/es_v1.md, story: [E1], chars: 198, submitted: "2026-12-20", result: 通過}
+updated: "2027-01-12"

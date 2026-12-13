@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# jh — job-hunt OS v2 CLI shell wrapper.
+# Works from any cwd inside the repo: it keeps the caller's cwd (so the CLI can
+# locate the repo root by walking up for .git) and only ensures the `tools`
+# package is importable by putting the repo root on PYTHONPATH.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." >/dev/null 2>&1 && pwd)"
+
+# 依存(PyYAML)はリポジトリ内 .venv に置く。homebrew の python を上げると
+# システム側の site-packages が消えるため(新PC移行・アップグレードで実際に発生)。
+PY="python3"
+if [[ -x "${REPO_ROOT}/.venv/bin/python" ]]; then
+  PY="${REPO_ROOT}/.venv/bin/python"
+elif ! python3 -c "import yaml" >/dev/null 2>&1; then
+  echo "jh: PyYAML が見つかりません。次を実行してください:" >&2
+  echo "    python3 -m venv ${REPO_ROOT}/.venv && ${REPO_ROOT}/.venv/bin/pip install -r ${REPO_ROOT}/requirements.txt" >&2
+  exit 1
+fi
+
+exec env PYTHONPATH="${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}" "${PY}" -m tools.jh "$@"

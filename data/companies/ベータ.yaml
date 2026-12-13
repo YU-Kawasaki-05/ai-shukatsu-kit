@@ -1,0 +1,22 @@
+id: ベータ
+name: ベータ株式会社
+cluster: 5
+tier: "○"
+axes: {w: 3, f: 3, m: 4, e: 2, r: 4}
+lane: now
+stage: 情報収集
+next_action: 説明会を予約する
+deadlines:
+- {date: "2027-01-13", label: ES締切, kind: es}
+- {date: "2027-01-15", label: 会社説明会, kind: event}
+deadline_status:
+  state: access_required
+  checked: "2026-11-20"
+  source: 会員制の応募者ページ
+  next_check: "2027-01-10"
+portal: not_registered
+concerns: 応募者ページへの登録が必要
+flags: []
+note: |
+  架空の会社（サンプル）。
+updated: "2026-11-20"

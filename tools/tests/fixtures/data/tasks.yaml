@@ -1,0 +1,31 @@
+- id: alpha-ichiji-prep
+  title: アルファ 一次面接準備
+  company: アルファ社
+  kind: active
+  priority: high
+  due: "2026-07-14T23:59:59+09:00"
+  effort: "3h"
+  link: ../../companies/アルファ社/interviews/prep.md
+  locked: false
+- id: beta-setsumeikai
+  title: ベータ 会社説明会 応募判断
+  company: ベータ社
+  kind: question
+  applyDecision: true
+  priority: normal
+  due: "2026-07-18"
+  summary: 説明会予約の締切前に応募可否を決める
+  effort: "1h"
+  link: ../../companies/ベータ社/research.md
+- id: gamma-docs
+  title: ガンマ 書類準備
+  company: ガンマ社
+  kind: active
+  priority: normal
+  due: "2026-07-05"
+  effort: "2h"
+- id: done-sample
+  title: 完了済みサンプルタスク
+  kind: done
+  priority: normal
+  due: "2026-07-02"

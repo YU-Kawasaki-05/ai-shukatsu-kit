@@ -1,0 +1,13 @@
+.env
+.private/
+__pycache__/
+notes/alert_*.txt
+.venv/
+build/
+.claude/settings.local.json
+.playwright-mcp/
+archive/portal-read/
+data/url_policies.yaml
+archive/
+_shots/
+.jh.lock

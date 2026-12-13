@@ -1,0 +1,23 @@
+id: アルファ
+name: 株式会社アルファ
+cluster: 2
+tier: "◎"
+axes: {w: 5, f: 4, m: 5, e: 3, r: 3}
+lane: active
+stage: 一次面接の日程調整
+next_action: "1/14 までに面接の候補日を返信する"
+deadlines:
+- {date: "2027-01-14", label: 一次面接の候補日を返信, kind: interview}
+- {date: "2027-01-20", label: ES締切, kind: es}
+deadline_status:
+  state: confirmed
+  checked: "2026-11-20"
+  source: 公式採用ページ
+win_path: 〔自分の経験と、この会社の仕事のつながりを1行で〕
+concerns: 勤務地が未確認
+flags: []
+note: |
+  架空の会社（サンプル）。自分の会社に書き換えて使う。
+links:
+  research: companies/株式会社アルファ/research.md
+updated: "2027-01-12"

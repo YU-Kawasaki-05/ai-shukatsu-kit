@@ -1,0 +1,17 @@
+id: イータ
+name: イータ電機
+cluster: 9
+tier: "✕"
+axes: {w: 2, f: 2, m: 2, e: 2, r: 2}
+lane: done
+stage: 辞退
+deadline_status:
+  state: not_target
+  checked: "2027-01-05"
+  reason: 勤務地が合わないため見送り
+  decided_by: 本人
+note: |
+  架空の会社（サンプル）。閉じた会社の例。
+documents:
+- {type: ES, question: ガクチカ400字, file: companies/イータ電機/entries/es_v1.md, story: [E1], chars: 396, submitted: "2026-12-10", result: 辞退}
+updated: "2027-01-05"

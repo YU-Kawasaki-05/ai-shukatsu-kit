@@ -1,0 +1,425 @@
+#!/usr/bin/env bash
+# 締切アラート — 見落としが致命傷になるものだけを、大きく出す。
+# 目的: 見落とすと致命傷になる締切だけを、大きく出す。
+#
+# 選考が進行中の会社は「締切が無い」ように見えやすい。実際には選考中こそ、
+# 返信期限・日程調整期限という短くて厳しい期限が生まれる。
+# 一覧（digest.md）は締切を「並べる」が「叫ばない」ので、並んでいても埋もれる。
+#
+# **このツールの最大の失敗は「黙ること」。**
+# 壊れた日付文字列が1件あるだけで、その会社が全区分から消えて「該当なし」と
+# 表示される事態を避けるため、次の設計にしてある:
+#   1. パースできない日付を黙って捨てない（🟥 として必ず出す）
+#   2. 日付の判定は SQL ではなく全部 Python 側で行う（文字列比較とTZ依存を避ける）
+# 判断に迷ったら鳴らす側に倒す。
+#
+# 使い方:
+#   bin/deadline-alert              通常（72時間以内＋盲点チェック）
+#   bin/deadline-alert --hours 24   窓を狭める
+#   bin/deadline-alert --with-tasks 内部目安も展開する
+#   bin/deadline-alert --quiet      該当が無ければ何も出さない（cron 向け）
+#   bin/deadline-alert --quiet-days N   💤（動きが止まっている会社）の閾値日数を変える（既定14）
+#
+# 終了コード: 3=使い方エラー/DB無し / 2=🔴か🟥あり / 1=🟠か⚪か💤か📝あり / 0=該当なし
+#
+# 区分:
+#   ⚪ 選考中なのに未完了の締切が1件も無い会社（締切ゼロの盲点）
+#   💤 選考中なのに動きが止まっている会社（締切は無いが会話も止まっている形）
+#   📝 「進める」と決めたのに、提出の記録が無いまま締切が過ぎた／迫っている会社
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+PY="python3"
+if [[ -x "$ROOT/.venv/bin/python" ]]; then PY="$ROOT/.venv/bin/python"; fi
+
+PYTHONPATH="$ROOT" "$PY" - "$@" <<'PY'
+import json
+import os
+import pathlib
+import re
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+
+JST = timezone(timedelta(hours=9))
+now = datetime.now(JST)
+
+args = sys.argv[1:]
+quiet = "--quiet" in args
+with_tasks = "--with-tasks" in args
+
+# --hours の引数検証。未捕捉例外で落ちると終了コード1になり、
+# 仕様上の「1=🟠あり」と区別がつかなくなる。
+hours = 72
+if "--hours" in args:
+    i = args.index("--hours")
+    if i + 1 >= len(args):
+        print("使い方エラー: --hours に値がない", file=sys.stderr)
+        raise SystemExit(3)
+    raw_hours = args[i + 1]
+    try:
+        hours = int(raw_hours)
+    except ValueError:
+        print(f"使い方エラー: --hours には整数を渡す（受け取った値: {raw_hours!r}）", file=sys.stderr)
+        raise SystemExit(3)
+    if hours <= 0:
+        print(f"使い方エラー: --hours は正の整数（受け取った値: {hours}）", file=sys.stderr)
+        raise SystemExit(3)
+
+# --quiet-days の引数検証（--hours と同じ理由。落ちるなら使い方エラーとして3で落ちる）
+quiet_days_threshold = 14
+if "--quiet-days" in args:
+    i = args.index("--quiet-days")
+    if i + 1 >= len(args):
+        print("使い方エラー: --quiet-days に値がない", file=sys.stderr)
+        raise SystemExit(3)
+    raw_qd = args[i + 1]
+    try:
+        quiet_days_threshold = int(raw_qd)
+    except ValueError:
+        print(f"使い方エラー: --quiet-days には整数を渡す（受け取った値: {raw_qd!r}）", file=sys.stderr)
+        raise SystemExit(3)
+    if quiet_days_threshold <= 0:
+        print(f"使い方エラー: --quiet-days は正の整数（受け取った値: {quiet_days_threshold}）", file=sys.stderr)
+        raise SystemExit(3)
+
+# テストから別のDBを差し込めるようにする（本番は build/index.sqlite）
+db = pathlib.Path(os.environ.get("JH_ALERT_DB", "build/index.sqlite"))
+if not db.exists():
+    print("build/index.sqlite が無い。先に `bin/jh build` を実行する。", file=sys.stderr)
+    raise SystemExit(3)
+con = sqlite3.connect(db)
+
+
+def parse(s):
+    """jh の日付は '2026-09-23' と '2026-09-23T16:30:00+09:00' が混在する。
+
+    パースできなければ None を返す。**呼び出し側は None を黙って捨てないこと。**
+    """
+    if not s:
+        return None
+    s = s.strip()
+    try:
+        if "T" in s:
+            dt = datetime.fromisoformat(s)
+            # タイムゾーンの無い ISO 文字列は JST とみなす
+            return (dt if dt.tzinfo else dt.replace(tzinfo=JST)).astimezone(JST)
+        # 日付のみは「その日の終わり」を期限とみなす（早く鳴りすぎないように）
+        return datetime.fromisoformat(s + "T23:59:59+09:00")
+    except ValueError:
+        return None
+
+
+def left(dt):
+    """残り時間を人が読む形に。過ぎていれば負で返す。"""
+    h = (dt - now).total_seconds() / 3600
+    if h < 0:
+        a = -h
+        return h, (f"{a:.0f}時間超過" if a < 48 else f"{a / 24:.0f}日超過")
+    return h, (f"あと{h:.0f}時間" if h < 48 else f"あと{h / 24:.0f}日")
+
+
+TIER_ORDER = {"◎": 0, "🎫": 1, "○": 2, "🛡": 3, "✕": 4}
+# 会社メタ（tier・lane・表示名・ポータル状態・巡回先URL）をまとめて引く。
+# 古いテストfixture（列が少ないcompaniesテーブル）でも動くよう、無い列は空扱いにする。
+company_info = {
+    r[0]: {
+        "tier": r[1] or "",
+        "lane": r[2] or "",
+        "name": r[3] or r[0],
+        "portal": r[4] or "",
+        "watch_urls": r[5] or "[]",
+    }
+    for r in con.execute("SELECT id, tier, lane, name, portal, watch_urls FROM companies")
+}
+tiers = {cid: info["tier"] for cid, info in company_info.items()}
+
+
+def next_check_hint(cid):
+    """💤/📝 の各行に付ける「次に見るべきもの」（応募者ページ・Gmail検索語）。"""
+    info = company_info.get(cid, {})
+    name = info.get("name") or cid
+    portal = info.get("portal") or ""
+    try:
+        urls = json.loads(info.get("watch_urls") or "[]")
+    except (json.JSONDecodeError, TypeError):
+        urls = []
+    first_url = urls[0] if urls else ""
+    if portal == "registered":
+        applicant_page = f"応募者ページで進捗確認（{first_url}）" if first_url else "応募者ページで進捗確認"
+    elif portal == "not_registered":
+        applicant_page = f"応募者ページ未登録・要登録（{first_url}）" if first_url else "応募者ページ未登録・要登録"
+    elif first_url:
+        applicant_page = f"巡回先: {first_url}"
+    else:
+        applicant_page = "応募者ページなし（募集ページ等をWeb検索）"
+    return f'{applicant_page} ／ Gmail検索: "{name}"'
+
+red, amber, internal, broken = [], [], [], []
+# 会社ごとに「未来の未完了締切を持っているか」を **Python 側で** 判定する。
+# SQL でやると (a) 文字列比較なので壊れた値を「未来の締切あり」と誤判定し
+# (b) date('now','localtime') がプロセスのTZに依存する。どちらも実際に再現する。
+has_open_future = set()
+
+# ── 1) 本物の締切 = deadlines テーブル（外部が決めたもの）
+#    ここだけが 🔴/🟠 に載る。**内部目安と混ぜない。**
+#    内部目安（自分や AI が付けた日付）が混ざると、外部と約束した本物の締切が埋もれる。
+for company, date, label, kind in con.execute(
+    "SELECT company, date, label, kind FROM deadlines WHERE done=0"
+):
+    dt = parse(date)
+    if dt is None:
+        # **黙って捨てない。** 捨てるとこの会社が全経路から消える。
+        # has_open_future にも入れないので、⚪ 側でも拾われる。
+        broken.append((tiers.get(company, ""), company, repr(date), (label or "")[:64], "", 0.0))
+        continue
+    if dt > now:
+        has_open_future.add(company)
+    h, txt = left(dt)
+    if h < -48:          # 2日以上過ぎたものは「迫っている」ではない
+        continue
+    row = (tiers.get(company, ""), company, txt, (label or "")[:64], kind or "", h)
+    if h <= 24:
+        red.append(row)
+    elif h <= hours:
+        amber.append(row)
+
+# ── 2) タスクの期限は **内部目安**。件数だけ出し、--with-tasks で展開する
+for tid, due, company, title in con.execute(
+    "SELECT id, due, company, title FROM tasks WHERE kind != 'done' AND due IS NOT NULL"
+):
+    dt = parse(due)
+    if dt is None:
+        continue        # 内部目安の壊れた日付は影響が小さいので鳴らさない
+    h, txt = left(dt)
+    if h < -48 or h > hours:
+        continue
+    internal.append(
+        (tiers.get(company, ""), company or "-", txt, (title or "")[:64], f"task:{tid}", h)
+    )
+
+# ── 3) 盲点チェック: 選考が進行中なのに、未完了の締切が1件も無い会社
+#    見落としが起きやすいのはここ。選考中は「窓」が無いので締切ゼロに見えるが、
+#    実際は返信期限・日程調整期限が動いている。
+blind = [
+    (tier, cid, stage)
+    for tier, cid, stage in con.execute(
+        "SELECT tier, id, substr(stage, 1, 52) FROM companies"
+        " WHERE lane IN ('active','now') AND tier IN ('◎','🎫') ORDER BY id"
+    )
+    if cid not in has_open_future
+]
+
+# ── 4) 💤 選考中なのに動きが止まっている会社
+#    events の最新ts（stage_change/result/es_submitted/deadline_set/contact のみ）が
+#    quiet_days_threshold 日以上前なら列挙する。events が1件も無い会社は
+#    「記録なし」として必ず出す（黙って対象外にしない＝鳴らす側に倒す）。
+#
+#    **note は数えない。**
+#    AI や自分が追記した調査メモ自身が『最新の動き』になり、検知が無効化されるため。
+#    会社側からの実際の連絡は type=contact で記録する運用にし（`jh event <社> contact --note "..."`）、
+#    動きの判定は stage_change/result/es_submitted/deadline_set/contact だけを見る。
+MOVE_TYPES = {"stage_change", "deadline_set", "result", "es_submitted", "contact"}
+last_move = {}
+for company, ts, etype, note in con.execute(
+    "SELECT company, ts, type, note FROM events WHERE type IN (%s)"
+    % ",".join("?" for _ in MOVE_TYPES),
+    tuple(MOVE_TYPES),
+):
+    dt = parse(ts)
+    if dt is None:
+        continue  # events側の壊れたtsは静かに無視（この会社を実際より新しく見せない）
+    prev = last_move.get(company)
+    if prev is None or dt > prev[0]:
+        last_move[company] = (dt, etype, note or "")
+
+quiet_rows = []
+for cid, info in company_info.items():
+    if info["tier"] not in ("◎", "○"):
+        continue
+    if info["lane"] not in ("active", "now"):
+        continue
+    if cid in last_move:
+        dt, etype, note = last_move[cid]
+        days = (now - dt).total_seconds() / 86400
+        if days < quiet_days_threshold:
+            continue
+        last_txt = f"{dt:%Y-%m-%d} {etype}: {note[:60]}"
+    else:
+        days = None
+        last_txt = "記録なし（stage_change/deadline_set/result/es_submitted/contactが0件）"
+    quiet_rows.append((info["tier"], cid, days, last_txt, next_check_hint(cid)))
+
+# ── 5) 📝 本人が進めると言ったのに未着手
+#    events(type=note) の本文に「本人判断」と「進める」の両方を含む行＝本人の意思決定。
+#    その後（判断日より後）に es_submitted イベント、または本文に応募完了を示す語が
+#    ある行が無く、かつ関連する締切が過ぎている／7日以内なら列挙する。
+SUBMIT_RE = re.compile(r"エントリー完了|応募.{0,20}完了|完了.{0,20}応募")
+
+# 判断日は「その note が記録されたts」ではなく「note本文に書かれた日付」を優先する。
+# 判断した日と、それが note に記録される日はズレることがあり、後日書く振り返りnote が
+# 「本人判断」「進める」の両方を含むと、ts だけでは判断日が振り返りの日付にずれるため。
+# 振り返りnote は冒頭に記録日を書く慣習があるので、本文のどこかの日付を拾うだけでは足りない。
+# 「本人判断(」「本人判断（」の**直後**にある日付だけを判断日として拾う。
+DATE_TOKEN = r"(20\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])|(?:1[0-2]|0?[1-9])/(?:3[01]|[12]\d|0?[1-9]))"
+DECISION_DATE_RE = re.compile(r"本人判断[\(（]\s*" + DATE_TOKEN)
+DATE_ANYWHERE_RE = re.compile(DATE_TOKEN)
+
+
+def _parse_date_token(token, fallback_year):
+    if "-" in token:
+        y, mo, d = (int(x) for x in token.split("-"))
+    else:
+        mo, d = (int(x) for x in token.split("/"))
+        y = fallback_year
+    return datetime(y, mo, d, tzinfo=JST)
+
+
+def extract_decided_date(note_text, fallback_dt):
+    """note本文の日付表記を判断日として優先的に使う。
+
+    まず「本人判断(」「本人判断（」に直接続く日付を探す（本人判断ツールの
+    定型文・振り返りnoteの引用のどちらの書式にも一致する）。それが無ければ
+    本文中のどこかの日付表記にフォールバックし、それも無ければ ts
+    （fallback_dt）をそのまま使う。年が無いM/D表記は fallback_dt と
+    同じ年とみなす（就活は数か月スパンの記録なので年跨ぎは稀。
+    年跨ぎで誤る場合も不確実性が残るだけでtsより悪化はしない）。
+    """
+    if not note_text:
+        return fallback_dt
+    for pattern in (DECISION_DATE_RE, DATE_ANYWHERE_RE):
+        m = pattern.search(note_text)
+        if not m:
+            continue
+        try:
+            return _parse_date_token(m.group(1), fallback_dt.year)
+        except ValueError:
+            continue
+    return fallback_dt
+
+
+decided = {}
+for company, ts, etype, note in con.execute(
+    "SELECT company, ts, type, note FROM events WHERE type='note'"
+):
+    if not note or "本人判断" not in note or "進める" not in note:
+        continue
+    dt = parse(ts)
+    if dt is None:
+        continue
+    prev = decided.get(company)
+    if prev is None or dt > prev[0]:
+        decided_dt = extract_decided_date(note, dt)
+        decided[company] = (dt, note, decided_dt)
+
+submitted_after = set()
+for company, ts, etype, note in con.execute("SELECT company, ts, type, note FROM events"):
+    if company not in decided:
+        continue
+    dt = parse(ts)
+    # 「後」の判定は本文から抽出した判断日（decided_dt）を基準にする。
+    # 記録ts基準にすると、判断より前に起きた別イベントのtsが判断noteのts
+    # より新しくなるケース（判断日がtsより過去に補正された場合）を
+    # 誤って「判断後」に含めてしまう。
+    if dt is None or dt <= decided[company][2]:
+        continue
+    if etype == "es_submitted" or (note and SUBMIT_RE.search(note)):
+        submitted_after.add(company)
+
+stuck = []
+for company, (_recorded_ts, decided_note, decided_dt) in decided.items():
+    if company in submitted_after:
+        continue
+    relevant = False
+    for _c, date, _label, _kind, done in con.execute(
+        "SELECT company, date, label, kind, done FROM deadlines WHERE company=? AND done=0",
+        (company,),
+    ):
+        dt = parse(date)
+        if dt is None:
+            continue
+        h = (dt - now).total_seconds() / 3600
+        if h <= 24 * 7:  # 過ぎている（h<0）、または7日以内
+            relevant = True
+            break
+    if not relevant:
+        continue
+    stuck.append(
+        (
+            tiers.get(company, ""),
+            company,
+            decided_dt,
+            decided_note[:60],
+            next_check_hint(company),
+        )
+    )
+
+
+def render(rows, mark):
+    rows.sort(key=lambda r: (r[5], TIER_ORDER.get(r[0], 9)))
+    for tier, company, txt, label, kind, _h in rows:
+        print(f"  {mark} [{tier or ' '}] {company} — {txt}")
+        print(f"      {label}  ({kind})")
+
+
+if not (red or amber or internal or blind or broken or quiet_rows or stuck):
+    if not quiet:
+        print(f"締切アラート {now:%Y-%m-%d %H:%M} — 該当なし（{hours}時間以内）")
+    raise SystemExit(0)
+
+print(f"━━━ 締切アラート {now:%Y-%m-%d %H:%M JST} ━━━")
+
+if broken:
+    print(f"\n🟥 日付が壊れていて判定できない締切  {len(broken)}件")
+    print("   **この行の会社は締切の判定から丸ごと漏れる。** 直すまでアラートが効かない。")
+    print("   `bin/jh deadline-edit <社> <ラベル一部> --date <正しい日付>` で訂正する。")
+    for tier, company, raw, label, _k, _h in broken:
+        print(f"  🟥 [{tier or ' '}] {company} — date={raw}")
+        print(f"      {label}")
+
+if red:
+    print(f"\n🔴 24時間以内・または過ぎたばかり（まだ間に合う可能性がある）  {len(red)}件")
+    render(red, "🔴")
+
+if amber:
+    print(f"\n🟠 {hours}時間以内  {len(amber)}件")
+    render(amber, "🟠")
+
+if internal:
+    print(f"\n🔵 内部目安（AIが付けたタスク期限・{hours}時間以内）  {len(internal)}件")
+    if with_tasks:
+        render(internal, "🔵")
+    else:
+        print("   外部との約束ではない。全部見るなら --with-tasks")
+
+if blind:
+    print(f"\n⚪ 選考が進行中なのに未完了の締切が0件（tier=◎/🎫）  {len(blind)}社")
+    print("   選考中こそ返信期限・日程調整期限が動く。**メールを見て期限が無いか確かめる。**")
+    for tier, cid, stage in blind:
+        print(f"  ⚪ [{tier}] {cid}")
+        print(f"      {stage or '(stage 未設定)'}")
+
+if quiet_rows:
+    quiet_rows.sort(key=lambda r: (r[2] if r[2] is not None else -1, TIER_ORDER.get(r[0], 9)))
+    print(f"\n💤 選考中なのに動きが止まっている会社（{quiet_days_threshold}日以上）  {len(quiet_rows)}件")
+    print("   締切が無いことは安全の証拠ではない。返信・面談の実施状況をメールで確認する。")
+    for tier, company, days, last_txt, hint in quiet_rows:
+        dtxt = "記録なし" if days is None else f"最終動作から{days:.0f}日"
+        print(f"  💤 [{tier or ' '}] {company} — {dtxt}")
+        print(f"      最終: {last_txt}")
+        print(f"      次: {hint}")
+
+if stuck:
+    # 💤と同じ並び順の考え方（第1キー昇順・tierを同点判定に使う）に揃える。
+    stuck.sort(key=lambda r: (r[2], TIER_ORDER.get(r[0], 9)))
+    print(f"\n📝 本人が進めると言ったのに未着手  {len(stuck)}件")
+    print("   本人判断（進める）の記録はあるが、応募・エントリー完了が確認できない。")
+    for tier, company, decided_dt, note_txt, hint in stuck:
+        print(f"  📝 [{tier or ' '}] {company} — {decided_dt:%Y-%m-%d} 判断: {note_txt}")
+        print(f"      次: {hint}")
+
+print()
+raise SystemExit(2 if (red or broken) else (1 if (amber or blind or quiet_rows or stuck) else 0))
+PY

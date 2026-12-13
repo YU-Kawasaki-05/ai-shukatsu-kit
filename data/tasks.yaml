@@ -1,0 +1,45 @@
+- id: alpha-ichiji-prep
+  title: アルファ 一次面接の準備
+  company: アルファ
+  kind: active
+  priority: high
+  due: "2027-01-12"
+  effort: "3h"
+  link: ../../companies/株式会社アルファ/interviews/prep.md
+  locked: false
+- id: alpha-reply-draft
+  title: アルファ：一次面接の候補日を返信する文を作る
+  company: アルファ
+  kind: active
+  priority: high
+  due: "2027-01-13"
+  summary: 今夜の見回りで下書き → 明日の朝、あなたの OK に回ります
+- id: epsilon-portal-reread
+  title: イプシロン総研：マイページをもう一度読む
+  company: イプシロン
+  kind: active
+  priority: normal
+  due: "2027-01-13"
+  summary: ログイン切れ。あなたが一度ログインすれば、明日から読めます
+- id: delta-es-draft
+  title: デルタ銀行：本選考の ES の下書きの準備
+  company: デルタ
+  kind: active
+  priority: normal
+  due: "2027-01-15"
+  summary: 受けると決まったら、すぐ書き始められるよう設問を集めます
+- id: gamma-prep-sheet
+  title: ガンマ商事：二次面接の準備シートを更新する
+  company: ガンマ
+  kind: active
+  priority: high
+  due: "2027-01-13"
+  summary: 一次の振り返りを反映します
+- id: delta-apply
+  title: デルタ銀行の本選考を受けるか
+  company: デルタ
+  kind: question
+  applyDecision: true
+  priority: high
+  due: "2027-01-14"
+  summary: 今日 18:00 の説明会のあとで決める

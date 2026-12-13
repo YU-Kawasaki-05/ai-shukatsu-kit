@@ -1,0 +1,7 @@
+schema_version: 1
+capacity:
+  weekly_hours: 20     # 就活に使える週の時間（キャパ警告に使う）
+escalation_days: 14
+sentinels: []
+today:
+  quiet_days: 5       # 選考中の会社で、この日数だけ動きが無いと「気にしておくこと」に出す（既定 14）

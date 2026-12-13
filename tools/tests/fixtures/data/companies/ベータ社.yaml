@@ -1,0 +1,19 @@
+id: ベータ社
+name: ベータ株式会社
+cluster: 5
+tier: "○"
+axes: {w: 3, f: 3, m: 4, e: 2, r: 4}
+lane: now
+stage: 情報収集
+next_action: 説明会を予約する
+deadlines:
+- {date: "2026-07-25", label: 会社説明会, kind: event}
+deadline_status:
+  state: access_required
+  checked: "2026-07-13"
+  source: 会員制応募者ページ
+  next_check: "2026-07-22"
+portal: registered
+concerns: 勤務地が要確認
+flags: [勤務地要確認]
+updated: "2026-07-13"

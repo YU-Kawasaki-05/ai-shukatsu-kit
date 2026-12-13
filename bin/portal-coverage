@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# 巡回カバレッジの検査 — アカウントはあるのに自動巡回の対象（PORTALS）になっていない社を洗い出す。
+#
+# なぜ要るか:
+#   .private/portal-accounts.yaml にアカウントを足しても、tools/portal_check.py の PORTALS に
+#   足し忘れると、「タスクは立っているのに誰も見に行っていない」状態になる。
+#
+# 認証情報は出さない。**キー名とログインURLのホスト名だけ**を扱う。
+# ID・パスワードは一切読まないし表示しない。
+#
+# 使い方:
+#   bin/portal-coverage            未登録の社を方式ごとに一覧する
+#   bin/portal-coverage --todo     未登録のうち jh で tier≠✕ の社だけ出す（優先度つき）
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+PYTHONPATH="$ROOT" .venv/bin/python - "$@" <<'PY'
+import sys
+import urllib.parse
+
+from tools.portal_check import PORTALS, _accounts
+
+want_todo = "--todo" in sys.argv
+
+acc = _accounts()
+missing = sorted(set(acc) - set(PORTALS))
+orphan = sorted(set(PORTALS) - set(acc))
+
+
+def method_of(key: str) -> str:
+    """ログインURLのホスト名だけを見て方式を推定する。値そのものは出さない。"""
+    url = (acc.get(key) or {}).get("login_url") or ""
+    host = urllib.parse.urlparse(url).netloc
+    # i-webs.jp と i-web.jpn.com の2系統がある。後者を取りこぼさないこと
+    if "i-webs.jp" in host or "i-web.jpn.com" in host:
+        return "iweb"
+    if "axol.jp" in host:
+        return "axol"
+    if "snar.jp" in host:
+        return "snar"
+    if "e2r.jp" in host:
+        return "e2r"
+    return f"未知({host})" if host else "未知(URLなし)"
+
+
+print(f"アカウント {len(acc)}社 / 巡回対象 {len(PORTALS)}社 / 未登録 {len(missing)}社")
+
+if orphan:
+    print(f"\n[!] PORTALS にあるがアカウントが無い: {', '.join(orphan)}")
+
+if not missing:
+    print("\n未登録なし。カバレッジは埋まっている。")
+    raise SystemExit(0)
+
+groups: dict[str, list[str]] = {}
+for k in missing:
+    groups.setdefault(method_of(k), []).append(k)
+
+tiers = {}
+if want_todo:
+    # jh の索引から tier を引く。読み取りだけ。
+    import sqlite3
+
+    import pathlib
+
+    db = pathlib.Path("build/index.sqlite")
+    if db.exists():
+        con = sqlite3.connect(db)
+        for cid, tier in con.execute("SELECT id, tier FROM companies"):
+            tiers[cid] = tier
+        con.close()
+
+print("\n未登録の社（方式ごと。既知の方式は login_iweb / login_axol / login_snar / login_e2r がそのまま使える）")
+for m in sorted(groups):
+    keys = groups[m]
+    print(f"\n  {m} ({len(keys)}社)")
+    for k in keys:
+        print(f"    {k}")
+
+print("""
+次の手順:
+  1. tools/portal_check.py の PORTALS に追記する（label は台帳の会社名に合わせる）
+  2. PYTHONPATH=. .venv/bin/python tools/portal_check.py <保存先> <key> で1社ずつ試す
+  3. **失敗したら再試行せず**、理由をコメントに書いて次へ進む（アカウントロックを避ける）
+  4. 成功した社は data/url_policies.yaml に方針が無いので、--discover で実測してから中身を読む""")
+PY

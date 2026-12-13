@@ -1,0 +1,8 @@
+capacity:
+  weekly_hours: 20
+escalation_days: 14
+sentinels: []
+focus:
+  eyebrow: "Now · フィクスチャ基準"
+  heading: "テスト用フォーカス見出し（config駆動）"
+  body: "focus は data/config.yaml から差し込まれる。<b>タグ</b>もエスケープされる。"

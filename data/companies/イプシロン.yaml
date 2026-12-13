@@ -1,0 +1,20 @@
+id: イプシロン
+name: イプシロン総研
+cluster: 4
+tier: "○"
+axes: {w: 3, f: 4, m: 3, e: 4, r: 3}
+lane: active
+stage: ES 結果待ち
+next_action: マイページで結果を確認する
+deadlines:
+- {date: "2027-01-28", label: 一次面接の日程の返信, kind: interview}
+deadline_status:
+  state: confirmed
+  checked: "2027-01-11"
+  source: 応募者ページ
+portal: registered
+note: |
+  架空の会社（サンプル）。応募者ページへのログインが切れている場面の例。
+documents:
+- {type: ES, question: 志望動機300字, file: companies/イプシロン総研/entries/es_v1.md, story: [E1], chars: 296, submitted: "2026-12-26", result: 待ち}
+updated: "2027-01-11"

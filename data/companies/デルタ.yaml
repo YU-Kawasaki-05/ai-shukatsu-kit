@@ -1,0 +1,18 @@
+id: デルタ
+name: デルタ銀行
+cluster: 6
+tier: "○"
+axes: {w: 4, f: 3, m: 4, e: 4, r: 3}
+lane: now
+stage: 情報収集
+next_action: "1/12 18:00 の説明会のあとで、本選考を受けるか決める"
+deadlines:
+- {date: "2027-01-12T18:00:00+09:00", label: 本選考の説明会（オンライン）, kind: event}
+- {date: "2027-01-22", label: 本選考のエントリー, kind: es}
+deadline_status:
+  state: confirmed
+  checked: "2027-01-12"
+  source: 公式採用ページ
+note: |
+  架空の会社（サンプル）。
+updated: "2027-01-12"

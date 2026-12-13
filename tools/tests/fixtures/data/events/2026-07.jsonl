@@ -1,0 +1,4 @@
+{"ts":"2026-07-01T18:00:00+09:00","company":"アルファ社","type":"es_submitted","payload":{"type":"ES","question":"志望動機400字"},"by":"agent"}
+{"ts":"2026-07-10T12:30:00+09:00","company":"アルファ社","type":"stage_change","payload":{"to":"一次面接"},"note":"書類通過","by":"agent"}
+{"ts":"2026-07-12T09:15:00+09:00","company":"ベータ社","type":"note","payload":{},"note":"説明会は先着順","by":"agent"}
+{"ts":"2026-07-13T09:00:00+09:00","company":"アルファ社","type":"deadline_set","payload":{"date":"2026-07-15T10:00:00+09:00","label":"一次面接","kind":"interview"},"by":"agent"}

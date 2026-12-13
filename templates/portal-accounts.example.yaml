@@ -1,0 +1,15 @@
+# .private/portal-accounts.yaml の雛形。
+#
+# 使うとき: `.private/` フォルダを作り、このファイルを `.private/portal-accounts.yaml` としてコピーして埋める。
+#   mkdir -p .private && cp templates/portal-accounts.example.yaml .private/portal-accounts.yaml
+#   chmod 700 .private && chmod 600 .private/portal-accounts.yaml
+# `.private/` は .gitignore 済み。絶対に commit しない。
+#
+# ここに書くのは、ログインページの URL と、ログイン ID だけ。**パスワードは書かない**（.env に置く。templates/env.example）。
+# key は tools/portal_check.py の PORTALS のキーと同じにする。
+# 下の alpha は架空の会社の例。自分の会社に書き換えるか、消す。
+# 1件ずつ追記するときは tools/portal_account_add.py が使える（既存の内容は表示しない）。
+accounts:
+  alpha:                 # 株式会社アルファ（架空）
+    login_url: ""        # 例: https://example.com/alpha/mypage
+    user_id: ""

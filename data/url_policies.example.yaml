@@ -1,0 +1,82 @@
+# 応募者ページの読み取りで許可するパス（tools/portal_read.py の第一の軸）の雛形。
+#
+# 使うとき: このファイルを `data/url_policies.yaml` という名前でコピーし、自分の会社のページで
+# `portal_read.py <key> --discover` を実行して**実際に確かめたパスだけ**に書き換える。
+# ここに書いてあるパスは、形を示すための例（実在のサイトで確かめた値ではない）。`verified` は空のままで、
+# 空のあいだは「未検証」と警告が出る。確かめ終えたら日付を入れる。
+#
+# 認証情報（ID・PW）はこのファイルには入れない。`.private/portal-accounts.yaml` と `.env` に置く。
+#
+# プラットフォームは `tools/portal_check.py` の PORTALS が持つログイン方式から自動で決まる
+# （login_iweb -> iweb / login_axol -> axol / login_snar -> snar / login_e2r -> e2r）。
+# 企業ごとの例外が要るときだけ `overrides:` に企業キーで書く。
+#
+# 規約:
+#   - 照合は**セグメント境界での連続一致**（tools/portal_read.py の path_matches）。
+#     先頭一致にしない（パスの先頭に企業ごとの接頭辞が付く: /example2028/... , /zw/s/<slug>/...）。
+#     素朴な包含判定にもしない（/applicant/esheet/index が index_submit に一致してしまう）。
+#     "/a/b" は "/a/b" と "/a/b/..." に一致し、"/a/bc" には一致しない。
+#   - `forbidden` は `readable` より強い
+#   - `clickable` は `readable` の部分集合。「読んでよいが押してはいけない」画面を表す
+#   - **実測（--discover）で確認したパスだけを書く。推測で書かない**
+#   - readable / clickable の追記は事実の記録。**forbidden の削除・緩和は、よく考えてからにする**
+#     （削除すると、提出・辞退・パスワード変更などのページへ入れるようになる）
+
+platforms:
+  iweb:
+    verified: ""
+    readable:
+      - "/applicant/top/"
+      - "/applicant/message/"
+      - "/applicant/contentsmenu/"
+      - "/applicant/esheet/index"
+      - "/applicant/esheet/input"          # 読むだけ。clickable には入れない
+      - "/applicant/entry/regulationdisp"  # 規約の表示（entry/ 全体ではない）
+    clickable:
+      - "/applicant/top/"
+      - "/applicant/message/"
+      - "/applicant/contentsmenu/"
+      - "/applicant/esheet/index"
+    forbidden:
+      - "/applicant/event/"        # イベント申込
+      - "/applicant/alter/"        # 個人情報修正
+      - "/applicant/password/"     # パスワード変更
+      - "/applicant/mailstop/"     # 情報配信停止
+      - "/applicant/security/"     # ログアウト
+
+  axol:
+    verified: ""
+    readable:
+      - "/mypage/top"
+      - "/mypage/letter"
+      - "/mypage/blog/"
+      - "/mypage/qa/"
+      - "/mypage/form"          # 予約の確認フォーム。読むだけ
+      - "/mypage/form/"
+    clickable:
+      - "/mypage/top"
+      - "/mypage/letter"
+      - "/mypage/blog/"
+      - "/mypage/qa/"
+    forbidden:
+      - "/mypage/ment"          # 登録情報の修正
+      - "/mypage/com/"          # 選考ルート選択・受信設定
+
+  snar:
+    # snar 型は3方式で最も守りが薄い。
+    #   URL軸    … 機能しない（遷移がほぼ全部 __doPostBack で、遷移先が事前に読めない）
+    #   着地検証  … 機能しない（自ページへ POST するので URL が変わらない）
+    #   ラベル軸  … これだけが常時効く
+    #   本文差分  … 防波堤ではなく後追いの検知器（クリックの後に走るので予防はできない）
+    # --url-gate strict にしても URL軸は実効的に無意味。snar 型は、止められないことを前提に扱うこと。
+    verified: ""
+    readable:
+      - "/mypage/index.aspx"
+      - "/mypage/message.aspx"
+    clickable:
+      - "/mypage/index.aspx"
+      - "/mypage/message.aspx"
+    forbidden: []
+
+# 企業ごとの例外（プラットフォームの値に追記される）
+overrides: {}

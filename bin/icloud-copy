@@ -1,0 +1,34 @@
+#!/bin/bash
+# today.html を iCloud Drive の「AI就活」フォルダに写す（iPhone の「ファイル」アプリで読むため）。
+# 写したくないときは JH_ICLOUD_COPY=0。iCloud Drive が無い Mac では何もしない。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="$ROOT/notes/todos/today.html"
+CLOUD="${HOME}/Library/Mobile Documents/com~apple~CloudDocs"
+DEST="$CLOUD/AI就活"
+
+if [ "${JH_ICLOUD_COPY:-1}" = "0" ]; then
+  echo "icloud-copy: JH_ICLOUD_COPY=0 なので写しません"
+  exit 0
+fi
+if [ ! -d "$CLOUD" ]; then
+  echo "icloud-copy: iCloud Drive が見つからないので写しません"
+  exit 0
+fi
+if [ ! -f "$SRC" ]; then
+  echo "icloud-copy: $SRC がまだありません（bin/jh build を先に）" >&2
+  exit 1
+fi
+# 写し先がシンボリックリンクだと、意図しない場所に書いてしまう
+if [ -L "$DEST" ]; then
+  echo "icloud-copy: $DEST がシンボリックリンクなので写しません" >&2
+  exit 1
+fi
+
+mkdir -p "$DEST"
+TMP="$DEST/.today.html.tmp"
+rm -f "$TMP"
+cp "$SRC" "$TMP"
+mv -f "$TMP" "$DEST/today.html"
+echo "icloud-copy: $DEST/today.html に写しました"

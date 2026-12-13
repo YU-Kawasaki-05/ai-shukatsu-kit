@@ -1,0 +1,18 @@
+id: ゼータ
+name: ゼータ製作所
+cluster: 7
+tier: "🎫"
+axes: {w: 3, f: 3, m: 5, e: 3, r: 2}
+lane: active
+stage: 一次面接 結果待ち
+next_action: 結果の連絡を待つ
+deadline_status:
+  state: unpublished
+  checked: "2027-01-12"
+  source: 面接の案内メール
+  next_check: "2027-01-19"
+note: |
+  架空の会社（サンプル）。面接のあと、連絡が止まっている場面の例。
+documents:
+- {type: ES, question: 志望動機200字, file: companies/ゼータ製作所/entries/es_v1.md, story: [E1], chars: 190, submitted: "2026-12-18", result: 通過}
+updated: "2027-01-06"

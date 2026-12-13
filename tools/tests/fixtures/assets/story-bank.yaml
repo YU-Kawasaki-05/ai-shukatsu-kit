@@ -1,0 +1,15 @@
+stories:
+  E1-テスト経験:
+    name: テスト用の経験素材
+    facts:
+      利用者:
+        value: 架空のユーザー約10人
+        confidence: 確定
+        source: フィクスチャ
+      削減工数:
+        value: null
+        confidence: 未取得
+        rule: 断定禁止
+    variants:
+      chars400: 架空の400字素材。
+      chars300: 架空の300字素材。

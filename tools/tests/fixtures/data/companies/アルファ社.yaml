@@ -1,0 +1,26 @@
+id: アルファ社
+name: 株式会社アルファ
+cluster: 2
+tier: "◎"
+layer: 1
+axes: {w: 5, f: 4, m: 5, e: 3, r: 3}
+lane: active
+stage: 一次面接
+next_action: "7/15 10:00 一次面接"
+deadlines:
+- {date: "2026-07-15T10:00:00+09:00", label: 一次面接, kind: interview}
+- {date: "2026-07-20", label: ES締切, kind: es}
+deadline_status:
+  state: confirmed
+  checked: "2026-07-13"
+  source: 公式採用応募者ページ
+win_path: AIプロジェクト経験と業務改善力を軸に技術面接を突破する
+concerns: 選考スピードが速い
+flags: []
+note: |
+  架空企業。テスト用フィクスチャ。
+links:
+  research: companies/アルファ社/research.md
+documents:
+- {type: ES, question: 志望動機400字, file: companies/アルファ社/entries/es_v1.md, story: [E1], chars: 398, submitted: "2026-07-01", result: 通過}
+updated: "2026-07-13"
