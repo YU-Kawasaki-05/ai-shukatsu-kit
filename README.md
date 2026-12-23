@@ -9,6 +9,8 @@
 - 毎朝、AI がメールを読んで締切を台帳に記録する（読むだけ。送らない）。
 - 作る AI と確かめる AI を分ける検査役つき。
 
+解説記事: 使い方と画面つきの手順は [note](https://note.com/fujiwarar/n/n65d9d4ce0855)、作り（データ基盤・CLI・ハーネス）は [Qiita](https://qiita.com/foooten/items/598d08be24dd20ac7875)。
+
 ## 入っている物
 
 | 場所 | 中身 |
