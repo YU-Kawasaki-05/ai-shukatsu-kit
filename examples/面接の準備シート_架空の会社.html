@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穂波フーズ（架空） 1次面接</title>
+<style>
+:root{
+  --bg:#f3f4f7;--card:#ffffff;--ink:#14161b;--sub:#5a6070;--line:#dde1e8;
+  --acc:#7a4a12;--acc2:#f2b134;--soft:#fbf1e0;--warn:#b42318;--warnbg:#fff2f0;--ok:#0b7a43;--okbg:#ebf7f0;
+  --side:#fbfbfd;--hl:#fff3a3;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;--sidew:290px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1116;--card:#181b22;--ink:#eceef3;--sub:#a3a9b7;--line:#2b303a;--acc:#8cc2ff;--soft:#1c2a3d;--warn:#ff8f80;--warnbg:#36201d;--ok:#62d49d;--okbg:#16301f;--side:#13151b;--hl:#5a4d00}}
+:root[data-theme="dark"]{--bg:#0f1116;--card:#181b22;--ink:#eceef3;--sub:#a3a9b7;--line:#2b303a;--acc:#8cc2ff;--soft:#1c2a3d;--warn:#ff8f80;--warnbg:#36201d;--ok:#62d49d;--okbg:#16301f;--side:#13151b;--hl:#5a4d00}
+*{box-sizing:border-box}
+html{scroll-padding-top:62px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--acc)}
+/* top bar */
+#top{position:fixed;top:0;left:0;right:0;height:52px;z-index:30;background:var(--card);border-bottom:3px solid var(--acc2);display:flex;align-items:center;gap:10px;padding:0 12px}
+#top h1{font-size:15.5px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .meta{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#q{margin-left:auto;width:260px;font:inherit;font-size:14px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tbtn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.tbtn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tocbtn{display:none}
+/* sidebar */
+#side{position:fixed;top:52px;bottom:0;left:0;width:var(--sidew);overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:10px 8px 40px;z-index:20}
+#side .hint{font-size:11.5px;color:var(--sub);padding:0 8px 8px;border-bottom:1px solid var(--line);margin-bottom:6px;line-height:1.5}
+#side kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--card)}
+.toc-ch{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700;font-size:14px;margin-top:3px}
+.toc-ch .no{flex:0 0 auto;min-width:26px;height:22px;border-radius:6px;background:var(--soft);color:var(--acc);font:700 12px/22px var(--mono);text-align:center}
+.toc-ch:hover{background:var(--soft)}
+.toc-ch.on{background:var(--acc);color:#fff}
+.toc-ch.on .no{background:var(--acc2);color:#14161b}
+.toc-sub{display:block;padding:2px 8px 2px 42px;font-size:12.8px;color:var(--sub);text-decoration:none;border-radius:6px;line-height:1.45}
+.toc-sub:hover{background:var(--soft);color:var(--ink)}
+.toc-sub.on{color:var(--acc);font-weight:700;background:var(--soft)}
+.toc-group{margin-bottom:2px}
+.toc-group:not(.open) .toc-sub{display:none}
+.toc-group.open{background:var(--card);border:1px solid var(--line);border-radius:10px;padding-bottom:4px}
+#side.all .toc-sub{display:block}
+#allbtn{display:block;margin:0 8px 6px;font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:6px;padding:2px 8px;cursor:pointer}
+/* main */
+main{margin-left:var(--sidew);padding:66px 22px 90px}
+section.ch{margin-bottom:34px}
+h2.cht{font-size:22px;margin:0 0 12px;padding:6px 12px;border-left:7px solid var(--acc2);background:var(--card);border-radius:0 10px 10px 0;display:flex;gap:10px;align-items:baseline}
+h2.cht .no{font:800 15px var(--mono);color:var(--acc)}
+h2.cht .lead{font-size:13px;color:var(--sub);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px}
+.grid.g2{grid-template-columns:repeat(auto-fill,minmax(480px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:16.5px;margin:0 0 6px;color:var(--acc);line-height:1.45}
+.card h4{font-size:14.5px;margin:10px 0 4px}
+.card.key{border:2px solid var(--acc)}
+.card.hot{border:2px solid var(--warn);background:var(--warnbg)}
+.card.good{border:2px solid var(--ok);background:var(--okbg)}
+p{margin:5px 0}
+ul,ol{margin:4px 0;padding-left:1.3em}
+li{margin:2px 0}
+.big{font-size:17.5px;font-weight:700;line-height:1.55}
+.note{color:var(--sub);font-size:13px}
+.warn{color:var(--warn);font-weight:700}
+.ok{color:var(--ok);font-weight:700}
+.pill{display:inline-block;background:var(--soft);color:var(--acc);border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:700;margin-right:4px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.tag.v{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.tag.u{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.tag.a{background:var(--soft);color:var(--acc);border:1px solid var(--acc)}
+.src{font-size:11.5px;color:var(--sub)}
+.say{border-left:4px solid var(--acc);background:var(--soft);padding:6px 10px;border-radius:0 8px 8px 0;margin:6px 0;font-size:15px}
+.say b{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+th,td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+th{background:var(--soft);font-weight:700}
+td.k{font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto}
+.tree{font-family:var(--mono);font-size:13px;line-height:1.55;white-space:pre;overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.step .n{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:#fff;text-align:center;line-height:22px;font-weight:700;font-size:12.5px;margin-right:6px;padding:0 6px}
+.step b.t{font-size:15px}
+.step p{font-size:13.5px}
+details{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:6px 0;background:var(--card)}
+details>summary{cursor:pointer;font-weight:700;color:var(--acc)}
+details[open]>summary{margin-bottom:6px}
+.check{list-style:none;padding-left:0}
+.check li::before{content:"☐ ";color:var(--acc)}
+mark{background:var(--hl);color:inherit;border-radius:2px}
+.hide{display:none!important}
+.done-row{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);margin-top:6px}
+/* timer */
+#timer{position:fixed;right:14px;bottom:14px;z-index:40;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.15);display:flex;align-items:center;gap:6px}
+#timer .t{font:800 22px var(--mono);min-width:76px;text-align:center}
+#timer.end .t{color:var(--warn)}
+#timer button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:2px 7px;cursor:pointer}
+#timer.min .full{display:none}
+footer{margin-left:var(--sidew);color:var(--sub);font-size:12px;padding:0 22px 40px}
+@media (max-width:980px){
+  #side{transform:translateX(-100%);transition:transform .18s;box-shadow:4px 0 20px rgba(0,0,0,.2);width:300px}
+  body.tocopen #side{transform:none}
+  main,footer{margin-left:0}
+  main{padding:62px 12px 90px}
+  #tocbtn{display:inline-block}
+  #top .meta{display:none}
+  #q{width:auto;flex:1 1 120px;min-width:80px}
+  .grid,.grid.g2{grid-template-columns:1fr}
+  td.k{white-space:normal}
+  h2.cht{flex-wrap:wrap;font-size:19px}
+  .card{padding:10px 12px}
+  table{font-size:13.5px}
+  th,td{padding:4px 6px;overflow-wrap:anywhere}
+}
+@media (max-width:520px){#top h1{display:none}}
+@media print{#top,#side,#timer{display:none}main,footer{margin-left:0;padding-top:0}details{open:true}}
+.gacha{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0}
+.gacha input{width:80px;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gword{font-size:34px;font-weight:800;color:var(--acc);min-width:120px;letter-spacing:.05em}
+.glog{font-size:12.5px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="top">
+  <button class="tbtn" id="tocbtn">目次</button>
+  <h1>穂波フーズ（架空）1次面接</h1>
+  <span class="meta">オンライン30分・人事と現場の課長・この会社と数字はすべて架空です</span>
+  <input id="q" type="search" placeholder="検索（/）" autocomplete="off">
+  <button class="tbtn acc" id="kanpe">カンペ</button>
+  <button class="tbtn" id="theme" title="明るさ">◐</button>
+</div>
+<nav id="side"><div class="hint"><kbd>0</kbd>〜<kbd>9</kbd> 章へ　<kbd>[</kbd><kbd>]</kbd> 前後の章　<kbd>/</kbd> 検索　<kbd>t</kbd> タイマー　<kbd>g</kbd> お題を引く</div><button id="allbtn">小見出しを全部表示</button><div id="toc"></div></nav>
+
+<main id="main">
+<!-- 外した章: 個人面接の1次なので、ケースの「お題の辞典・フレームワーク辞典」、GD の章、カード面接の「お題ガチャ」は入れない。
+     理由は次の1行ずつ。
+     お題の辞典: 個人面接でお題を引く場面が無いため。
+     フレームワーク辞典・ケースの型: ケース面接ではないため。
+     GD の型: グループではないため。
+     お題ガチャ: 90秒スピーチの選考ではないため（--words も渡さない）。
+     人事面談・最終面接の章（志望度と他社の言い方・入社後の条件）: 1次では聞かれないため。 -->
+
+<section class="ch" id="c0" data-short="カンペ">
+<h2 class="cht"><span class="no">00</span>カンペ<span class="lead">本番中・直前に開く。この章だけで30分を回せる</span></h2>
+<div class="grid">
+
+<div class="card hot wide" id="k-fake">
+<h3>この会社と数字はすべて架空です</h3>
+<p>穂波フーズ株式会社・面接官・応募者・売上や中期経営計画の数字・体験記は、記事用に作った架空のものです。作り方を見せるための実物で、実在の会社の情報ではありません。</p>
+</div>
+
+<div class="card key wide" id="k-core">
+<h3>芯（志望動機はこの一文に戻る）</h3>
+<p class="big">家庭の食卓と業務用の厨房、どちらの現場も知る会社で、家庭用で見えた困りごとを業務用の商品に橋渡しする仕事がしたい。</p>
+<p class="note">詰まったらこの一文を言ってから、理由を1つだけ足す。</p>
+</div>
+
+<div class="card key" id="k-form">
+<h3>答えの型（どの質問にも）</h3>
+<div class="steps">
+<div class="step"><span class="n">1</span><b class="t">結論</b><p>最初の一文で答えを言う（15秒まで）</p></div>
+<div class="step"><span class="n">2</span><b class="t">理由</b><p>理由は1つ。2つ目は聞かれたら</p></div>
+<div class="step"><span class="n">3</span><b class="t">具体</b><p>数字のある経験を1つ（学園祭の食数・乳酸菌の温度条件）</p></div>
+<div class="step"><span class="n">4</span><b class="t">戻す</b><p>「だから御社で〜したい」で芯に戻す</p></div>
+</div>
+</div>
+
+<div class="card" id="k-time">
+<h3>30分の使い方（目安）</h3>
+<table>
+<tr><td class="k">0:00</td><td>あいさつ・自己紹介（1分）</td></tr>
+<tr><td class="k">1:00</td><td>志望動機（1分）→ 深掘り</td></tr>
+<tr><td class="k">8:00</td><td>ガクチカ（2分）→ 深掘り（3段目まで）</td></tr>
+<tr><td class="k">20:00</td><td>研究・強み・ほかに受けている会社</td></tr>
+<tr><td class="k">25:00</td><td>逆質問（5分）</td></tr>
+</table>
+<p class="note">話す長さは1つの答えで長くても60秒。長くなったら「以上が結論です。詳しくはお聞きください」で止める。</p>
+</div>
+
+<div class="card" id="k-num">
+<h3>口に出す数字は3つだけ</h3>
+<table>
+<tr><td class="k">売上</td><td>1,240億円（2025年度）<span class="tag v">架空・一次</span></td></tr>
+<tr><td class="k">業務用の比率</td><td>42%。中計で50%まで上げる<span class="tag v">架空・一次</span></td></tr>
+<tr><td class="k">中計</td><td>「穂波 2028」売上1,500億円・営業利益率7%<span class="tag v">架空・一次</span></td></tr>
+</table>
+<p class="note">ほかの数字は「企業理解」の章。覚えていないものは言わない。</p>
+</div>
+
+<div class="card" id="k-q">
+<h3>逆質問（この2つ）</h3>
+<div class="say">「家庭用の開発員が業務用の厨房に入る『現場月間』で、<b>家庭用の商品に戻ってきた気づき</b>の例があれば教えてください。」</div>
+<div class="say">「業務用の比率を50%にする中計の中で、<b>入社2〜3年目の開発職</b>はどんな仕事を任されますか。」</div>
+<p class="note">3つ目が必要なら「逆質問」の章。</p>
+</div>
+
+<div class="card hot" id="k-ng">
+<h3>言わないこと</h3>
+<ul class="check">
+<li>「安心・安全だから」だけの志望理由（どの食品会社にも言える）</li>
+<li>学園祭の廃棄の数字を「全部私が減らした」と言うこと（班の4人で動いた）</li>
+<li>「御社が第一志望です」（まだ1次。「強く志望している」まで）</li>
+<li>調べれば分かる質問（売上・工場の数）</li>
+</ul>
+</div>
+
+<div class="card wide" id="k-flow">
+<h3>段取り（オンライン・30分）</h3>
+<div class="steps">
+<div class="step"><span class="n">1</span><b class="t">10分前</b><p>入室の URL・音声・カメラ・充電器を確かめる。この1枚を開く</p></div>
+<div class="step"><span class="n">2</span><b class="t">直前</b><p>芯の一文を声に出して1回言う</p></div>
+<div class="step"><span class="n">3</span><b class="t">本番</b><p>詰まったら、まず沈黙せず「少し整理します」と言ってから結論を探す</p></div>
+<div class="step"><span class="n">4</span><b class="t">終了</b><p>お礼を言って退室。そのあと第7章に今日の指摘を1行足す</p></div>
+</div>
+</div>
+
+</div>
+</section>
+
+<section class="ch" id="c1" data-short="見立て">
+<h2 class="cht"><span class="no">01</span>今回の見立て<span class="lead">面接の前に1回読む。何を見られるかを確かめる</span></h2>
+<div class="grid">
+<div class="card" id="m-form">
+<h3>選考の形</h3>
+<table>
+<tr><td class="k">選考</td><td>総合職 1次面接（個人）</td></tr>
+<tr><td class="k">形式</td><td>オンライン・30分</td></tr>
+<tr><td class="k">面接官</td><td>人事担当（進行役）と、商品開発部の課長（現場）の2人</td></tr>
+<tr><td class="k">応募</td><td>商品開発・営業の両方を選考。第1希望は商品開発</td></tr>
+</table>
+</div>
+<div class="card key" id="m-see">
+<h3>見られるもの（推定）</h3>
+<p>人事は「なぜこの会社か」と人柄、課長は「現場で一緒に働けるか」を見る。<span class="tag u">要確認</span>体験記では、課長が研究や経験の数字を2〜3回掘る、とある。</p>
+</div>
+<div class="card good" id="m-strong">
+<h3>強み（ここで勝つ）</h3>
+<p>条件を分けて試し、数字で確かめるやり方。乳酸菌の発酵実験と学園祭の食数の予測で、同じやり方を使っている。</p>
+</div>
+<div class="card hot" id="m-risk">
+<h3>落ちるとしたら</h3>
+<p>理由が「食べ物が好き・安心安全」で止まり、この会社でしか言えない話が出ない場合。第2・3章で防ぐ。</p>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c2" data-short="企業理解">
+<h2 class="cht"><span class="no">02</span>企業理解<span class="lead">志望動機を深掘られたら引く。数字は出典を確かめてから言う</span></h2>
+<div class="grid">
+<div class="card" id="co-base">
+<h3>基本の数字</h3>
+<div class="tw"><table>
+<tr><td class="k">売上</td><td>1,240億円（2025年度）<span class="src">決算短信（架空）</span></td></tr>
+<tr><td class="k">営業利益</td><td>62億円（利益率5.0%）<span class="src">同上</span></td></tr>
+<tr><td class="k">従業員</td><td>連結 約2,300人<span class="src">会社概要（架空）</span></td></tr>
+<tr><td class="k">事業</td><td>家庭用58%（冷凍米飯・袋麺・スープ）／業務用42%（外食・給食向けの調味料・冷凍具材）<span class="src">決算説明資料（架空）</span></td></tr>
+<tr><td class="k">工場</td><td>埼玉・福岡・宮城の3か所<span class="src">会社概要（架空）</span></td></tr>
+</table></div>
+</div>
+<div class="card key" id="co-plan">
+<h3>中期経営計画「穂波 2028」</h3>
+<ul class="check">
+<li>2028年度に売上1,500億円・営業利益率7%</li>
+<li>業務用の比率を42%から50%へ</li>
+<li>物流費の上昇を、工場間の配送の組み替えで吸収する</li>
+</ul>
+<span class="src">中期経営計画の資料（架空）</span>
+<p class="note">課長に「業務用を伸ばす理由」を聞かれたら、利益率の差（業務用は家庭用より景気に左右されにくい、と資料にある）まで言える。</p>
+</div>
+<div class="card" id="co-news">
+<h3>直近のニュース</h3>
+<table>
+<tr><td class="k">2025年10月</td><td>福岡に業務用の冷凍具材の新工場が稼働<span class="src">プレスリリース（架空）</span></td></tr>
+<tr><td class="k">2026年4月</td><td>家庭用「ひとり鍋の素」を全面リニューアル（減塩・小袋化）<span class="src">プレスリリース（架空）</span></td></tr>
+<tr><td class="k">2026年9月</td><td>外食チェーンと減塩ソースを共同開発<span class="src">プレスリリース（架空）</span></td></tr>
+</table>
+</div>
+<div class="card good wide" id="co-only">
+<h3>この会社でしか言えない事実（3つ）</h3>
+<div class="steps">
+<div class="step"><span class="n">1</span><b class="t">現場月間</b><p>家庭用の開発員が年に2回、業務用の厨房に入って働く。家庭用の商品にも、厨房で出た声が入る。<span class="src">採用ページ（架空）</span></p></div>
+<div class="step"><span class="n">2</span><b class="t">「厨房のまかないだれ」</b><p>業務用で使っていたたれを家庭用に転用して生まれたシリーズ。業務用から家庭用への橋渡しの実例。<span class="src">商品ページ（架空）</span></p></div>
+<div class="step"><span class="n">3</span><b class="t">納品後の厨房訪問</b><p>営業が納品後に厨房を訪ねて改善を提案する。売って終わらない。<span class="src">社員インタビュー（架空）</span></p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c3" data-short="なぜこの会社">
+<h2 class="cht"><span class="no">03</span>なぜこの会社<span class="lead">「なぜ御社か」「なぜ食品か」と聞かれたら引く</span></h2>
+<div class="grid">
+<div class="card key wide" id="w-30">
+<h3>30秒の答え</h3>
+<div class="say">「<b>家庭の食卓と業務用の厨房、両方を知る御社で、家庭用の気づきを業務用に橋渡しする仕事がしたいです。</b>理由は、御社の『現場月間』のように、開発員が厨房に入る仕組みがあるからです。私も学園祭の模擬店で、客の声から食数の予測を直した経験があり、現場の声から数字を変えることにやりがいを感じます。」</div>
+</div>
+<div class="card" id="w-15">
+<h3>15秒の答え</h3>
+<div class="say">「家庭用と業務用の両方の現場の声を、商品に戻す仕組みがある御社で働きたいからです。」</div>
+</div>
+<div class="card" id="w-60">
+<h3>60秒の答え（深掘り用）</h3>
+<div class="say">30秒の答えのあとに足す: 「研究では乳酸菌の発酵を温度ごとに試しています。条件を分けて数字で確かめるやり方は、業務用の味を家庭用の分量に合わせ直す『まかないだれ』のような仕事に使えると考えています。」</div>
+</div>
+<div class="card" id="w-other">
+<h3>なぜ他の食品会社ではないか</h3>
+<table>
+<tr><td class="k">答え</td><td>家庭用と業務用が半々に近く（58%・42%）、中計で業務用を伸ばす。両方を知る人が要る会社だから</td></tr>
+<tr><td class="k">聞かれたら</td><td>家庭用だけの会社だと、厨房の声は入らない。業務用だけだと、食卓の声が入らない</td></tr>
+</table>
+</div>
+<div class="card" id="w-job">
+<h3>なぜ商品開発か（営業ではなく）</h3>
+<p>結論: 味と分量を条件で分けて試すのが得意で、そこで差を出せるから。営業も、納品後の厨房訪問は「聞いて直す」点で同じ型なので、営業になっても働ける、と添える。</p>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c4" data-short="自分の話">
+<h2 class="cht"><span class="no">04</span>自分の話<span class="lead">ES の話を深掘られたら引く。3段目まで数字で答える</span></h2>
+<div class="grid">
+<div class="card" id="s-profile">
+<h3>プロフィール（架空）</h3>
+<p>理系の大学3年（28卒）。農学部 応用生物化学科。研究は乳酸菌の発酵条件。学園祭の模擬店（カレー）で食数の予測を担当。</p>
+</div>
+<div class="card key wide" id="s-gaku">
+<h3>ガクチカ: 学園祭の模擬店で廃棄を減らした</h3>
+<table>
+<tr><td class="k">結論</td><td>学園祭のカレーの廃棄を、前年の12%から4%に減らした（班4人）</td></tr>
+<tr><td class="k">課題</td><td>前年は天気と時間帯で客数が読めず、夕方に作りすぎた</td></tr>
+<tr><td class="k">やったこと</td><td>前年の販売記録を1時間ごとに分け、天気別に仕込み量を決めた。私の担当は記録の整理と予測の表</td></tr>
+<tr><td class="k">結果</td><td>廃棄は12%→4%。売り切れる時間も前年より1時間遅くなった</td></tr>
+</table>
+<h4>深掘り（3段目まで）</h4>
+<table>
+<tr><td class="k">1段目 なぜその方法</td><td>感覚で決めると前年と同じ失敗をする。記録なら班の全員が同じ数字で話せる</td></tr>
+<tr><td class="k">2段目 反対はなかったか</td><td>「雨の日は少なくていい」と言う先輩がいた。前年の記録で雨の日も昼は売れていたので、昼は減らさず夕方だけ減らした</td></tr>
+<tr><td class="k">3段目 数字の根拠</td><td>12%は前年の仕込み量に対する残り。4%は当日の記録。母数は前年・当年とも約300食</td></tr>
+</table>
+</div>
+<div class="card" id="s-str">
+<h3>強み: 条件を分けて試し、数字で確かめる</h3>
+<div class="say">「私の強みは、<b>条件を分けて試し、数字で確かめること</b>です。研究では発酵の温度を5段階に分けて試し、学園祭では天気別に仕込み量を決めました。」</div>
+</div>
+<div class="card" id="s-weak">
+<h3>弱み: 確かめたくて着手が遅れる</h3>
+<div class="say">「弱みは、確かめてから動くので、最初の一歩が遅れることです。今は『1回目は仮の数字で動く』と決め、あとで直しています。」</div>
+</div>
+<div class="card" id="s-res">
+<h3>研究の話（課長が掘る所）</h3>
+<table>
+<tr><td class="k">テーマ</td><td>乳酸菌の発酵時間と温度の関係</td></tr>
+<tr><td class="k">やったこと</td><td>温度を5段階に分け、酸の量を測る</td></tr>
+<tr><td class="k">分かったこと</td><td>35℃付近で酸の量が最も多く、それより高いと増え方が鈍った（仮説の途中・研究室の発表で確認中）</td></tr>
+<tr><td class="k">仕事とのつながり</td><td>発酵の条件を数字で決める考え方は、調味料の味の安定に使える</td></tr>
+</table>
+<p class="note">結論が出ていない所は「途中です」と言う。結果を盛らない。</p>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c5" data-short="受け方">
+<h2 class="cht"><span class="no">05</span>受け方<span class="lead">答えに詰まりそうな瞬間に引く。崩されたときの動き方</span></h2>
+<div class="grid">
+<div class="card key" id="r-first">
+<h3>最初の一言</h3>
+<div class="say">「<b>結論から申し上げます。</b>〜です。理由は〜」</div>
+<p class="note">背景から話し始めない。前の模擬面接で、結論まで40秒かかった。</p>
+</div>
+<div class="card" id="r-stuck">
+<h3>詰まったら</h3>
+<div class="steps">
+<div class="step"><span class="n">1</span><b class="t">声に出す</b><p>「少し整理します」（沈黙は5秒まで）</p></div>
+<div class="step"><span class="n">2</span><b class="t">芯に戻る</b><p>第0章の芯の一文を言う</p></div>
+<div class="step"><span class="n">3</span><b class="t">1つだけ</b><p>理由を1つだけ足す</p></div>
+</div>
+</div>
+<div class="card hot" id="r-attack">
+<h3>崩されたとき（「それは本当に御社でなければ？」）</h3>
+<div class="say">「他社でも同じ仕事はできると思います。<b>ただ、開発員が厨房に入る『現場月間』のように、家庭用と業務用の声を商品に戻す仕組みが定着している点は、御社で強く感じました。</b>」</div>
+<p class="note">引っ込めない。他社と同じ部分は認めて、違う部分（第2章の3つ）を言う。</p>
+</div>
+<div class="card" id="r-dont">
+<h3>分からないと聞かれたとき</h3>
+<div class="say">「そこは調べきれていません。<b>私の理解では〜ですが、</b>間違っていたら教えてください。」</div>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c6" data-short="想定質問">
+<h2 class="cht"><span class="no">06</span>想定質問<span class="lead">直前に目を通す。押すと答えが開く</span></h2>
+<div class="grid">
+<details class="card" id="q01"><summary>Q01 自己紹介を1分でお願いします</summary>
+<div class="say">「○○大学農学部の○○です。研究では乳酸菌の発酵条件を調べています。学園祭の模擬店では、天気別に仕込み量を決めて、廃棄を12%から4%に減らしました。<b>条件を分けて試し、数字で確かめること</b>が強みです。本日はよろしくお願いします。」</div></details>
+<details class="card" id="q02"><summary>Q02 なぜ食品業界ですか</summary>
+<div class="say">「毎日、誰にでも関わる商品で、条件の小さな違いが味や廃棄に出るからです。学園祭でも、仕込み量の数字が廃棄に出ました。」→ 第3章の30秒へつなぐ</div></details>
+<details class="card" id="q03"><summary>Q03 家庭用と業務用の違いをどう捉えていますか</summary>
+<p>家庭用は少量・多品種で選ばれる商品、業務用は安定して同じ味を大量に出す商品。<b>違うから、片方の声がもう片方に役に立つ</b>（まかないだれ）。</p></details>
+<details class="card" id="q04"><summary>Q04 研究で一番苦労したことは</summary>
+<p>温度を保つ装置が不安定で、同じ条件で結果がぶれた。3回測り直し、ぶれの幅を数字で出して、比べられる条件だけを残した。</p></details>
+<details class="card" id="q05"><summary>Q05 チームで意見が割れた経験は</summary>
+<p>学園祭の「雨の日は仕込みを減らす」の件（第4章の2段目）。記録を見せて、昼は減らさず夕方だけ減らす案に決めた。</p></details>
+<details class="card" id="q06"><summary>Q06 失敗した経験は</summary>
+<p>1回目の仕込み表で、昼の客数を過小に見積もり、昼に品切れが出た。次の日から昼の量を1.3倍に直した。<span class="tag a">AI案</span></p></details>
+<details class="card" id="q07"><summary>Q07 ほかに受けている会社は</summary>
+<p>食品メーカーと、食品を扱う商社を数社。共通の軸は「現場の声を商品に戻す仕事」。<b>順位は言わず</b>、御社への志望は強いと言う。</p></details>
+<details class="card" id="q08"><summary>Q08 5年後どうなっていたいですか</summary>
+<p>家庭用の開発を担当しながら、業務用の厨房にも入った経験を持つ開発員。まかないだれのような橋渡しの商品を1つ出したい。</p></details>
+</div>
+</section>
+
+<section class="ch" id="c7" data-short="これまでの指摘">
+<h2 class="cht"><span class="no">07</span>これまでの指摘<span class="lead">本番前に1回読む。今回に効く順（架空の模擬面接2回分）</span></h2>
+<div class="grid">
+<div class="card hot" id="f-1">
+<h3>1. 結論が遅い（2回とも）</h3>
+<p>志望動機を背景から話し始め、結論まで約40秒。<b>直し: 最初の一文で答える</b>（第5章）。</p>
+</div>
+<div class="card hot" id="f-2">
+<h3>2. 「御社の強み」が抽象的（1回目）</h3>
+<p>「安心・安全」で止まった。<b>直し: 現場月間・まかないだれ・厨房訪問のどれかを名指しする</b>（第2章）。</p>
+</div>
+<div class="card" id="f-3">
+<h3>3. 逆質問が調べれば分かること（1回目）</h3>
+<p>「工場はいくつありますか」と聞いた。<b>直し: 現場の人にしか答えられない質問にする</b>（第9章）。</p>
+</div>
+<div class="card" id="f-4">
+<h3>4. 3段目で数字が出ない（2回目）</h3>
+<p>廃棄の4%の母数を聞かれて詰まった。<b>直し: 母数（約300食）まで言える</b>（第4章）。</p>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c8" data-short="練習">
+<h2 class="cht"><span class="no">08</span>練習<span class="lead">前日までにやる。声に出して「やった」にチェック</span></h2>
+<div class="grid">
+<div class="card" id="p-count"><h3>やった数</h3><p class="big" id="donecount">0 / 5 問</p></div>
+<details class="card" id="p1"><summary>練習1. 志望動機を30秒で言う</summary><p>第3章の30秒を、見ずに言う。1文目が結論か確かめる。</p></details>
+<details class="card" id="p2"><summary>練習2. ガクチカを1分で言い、3段目まで答える</summary><p>第4章。「4%の母数は」と自分に聞く。答えは約300食。</p></details>
+<details class="card" id="p3"><summary>練習3. 「それは他社でもできませんか」に答える</summary><p>第5章の崩されたときの文を、引っ込めずに言う。</p></details>
+<details class="card" id="p4"><summary>練習4. 詰まったときの動きを試す</summary><p>わざと黙り、5秒以内に「少し整理します」と言って芯に戻る。</p></details>
+<details class="card" id="p5"><summary>練習5. 逆質問を声に出す</summary><p>第9章の2つを、自然に聞こえるまで2回言う。</p></details>
+</div>
+</section>
+
+<section class="ch" id="c9" data-short="逆質問">
+<h2 class="cht"><span class="no">09</span>逆質問<span class="lead">最後の5分に入る前に引く。調べれば分かることは聞かない</span></h2>
+<div class="grid">
+<div class="card key" id="g-1"><h3>1. 現場月間（課長に）</h3>
+<div class="say">「家庭用の開発員が業務用の厨房に入る『現場月間』で、家庭用の商品に戻ってきた気づきの例があれば教えてください。」</div></div>
+<div class="card key" id="g-2"><h3>2. 入社後（人事に）</h3>
+<div class="say">「業務用の比率を50%にする中計の中で、入社2〜3年目の開発職はどんな仕事を任されますか。」</div></div>
+<div class="card" id="g-3"><h3>3. 予備（時間があれば）</h3>
+<div class="say">「『まかないだれ』のように業務用から家庭用に移した商品は、企画のきっかけを誰が出しましたか。」</div></div>
+<div class="card hot" id="g-ng"><h3>聞かないこと</h3>
+<ul class="check"><li>売上・工場の数・事業の内訳（第2章で分かる）</li><li>残業・休日（1次の質問ではなく、後の面談で聞く）</li></ul></div>
+</div>
+</section>
+
+<section class="ch" id="c10" data-short="当日">
+<h2 class="cht"><span class="no">10</span>当日<span class="lead">入室前と、会社の注意事項を確かめる</span></h2>
+<div class="grid">
+<div class="card hot" id="d-rule">
+<h3>会社の注意事項（案内メールより・架空）</h3>
+<p><b>録画・録音・生成 AI の使用は禁止</b>。この1枚を本番中に見るかどうかは自分で決める。会社の注意事項は、事実としてここに書いておく。</p>
+</div>
+<div class="card" id="d-check">
+<h3>入室前チェック</h3>
+<ul class="check">
+<li>面接の URL をもう1度開く（前日にも開いた）</li>
+<li>音声・カメラ・マイクの確認</li>
+<li>電源につなぐ。通知を切る</li>
+<li>背景を片付ける。部屋は静かか</li>
+<li>水を用意する</li>
+</ul>
+</div>
+<div class="card" id="d-time">
+<h3>時間</h3>
+<table>
+<tr><td class="k">入室</td><td>開始の5分前（案内メールにそう書いてある・架空）</td></tr>
+<tr><td class="k">連絡先</td><td>つながらないときは案内メールの人事担当の連絡先へ</td></tr>
+</table>
+</div>
+</div>
+</section>
+
+<section class="ch" id="c11" data-short="出典">
+<h2 class="cht"><span class="no">11</span>出典<span class="lead">数字を口に出す前に、元の資料を開いて確かめる</span></h2>
+<div class="grid">
+<div class="card hot wide" id="o-fake">
+<h3>この会社と数字はすべて架空です</h3>
+<p>下の出典は、実際に使うときの形を見せるための架空の名前です。リンクは張っていません。実際に使うときは、各行を実在の資料と URL に置き換え、数字は原文を開いて確かめます。</p>
+</div>
+<div class="card wide" id="o-list">
+<h3>出典と、どの数字に使ったか</h3>
+<div class="tw"><table>
+<tr><td class="k">決算短信（架空）</td><td>売上1,240億円・営業利益62億円</td><td><span class="tag v">一次</span></td></tr>
+<tr><td class="k">決算説明資料（架空）</td><td>家庭用58%・業務用42%</td><td><span class="tag v">一次</span></td></tr>
+<tr><td class="k">中期経営計画の資料「穂波 2028」（架空）</td><td>売上1,500億円・利益率7%・業務用50%</td><td><span class="tag v">一次</span></td></tr>
+<tr><td class="k">プレスリリース 2025年10月・2026年4月・2026年9月（架空）</td><td>新工場・ひとり鍋の素・減塩ソース</td><td><span class="tag v">一次</span></td></tr>
+<tr><td class="k">採用ページ・商品ページ・社員インタビュー（架空）</td><td>現場月間・まかないだれ・納品後の厨房訪問</td><td><span class="tag v">一次</span></td></tr>
+<tr><td class="k">就活の体験記（架空の投稿）</td><td>課長が経験の数字を2〜3回掘る</td><td><span class="tag u">要確認</span></td></tr>
+</table></div>
+</div>
+</div>
+</section>
+
+</main>
+<footer>作成 2026-12-21（AI）。<span class="tag a">AI案</span>は AI が組んだ言い方なので自分の言葉に直す。<span class="tag u">要確認</span>の数字は使う前に原文で確かめる。</footer>
+
+<div id="timer" class="min" title="t で開閉">
+  <span class="t" id="tt">1:30</span>
+  <span class="full"><button data-s="30">30秒</button><button data-s="60">60秒</button><button data-s="90">90秒</button><button data-s="180">3分</button><button id="tgo">開始</button><button id="treset">戻す</button></span>
+  <button id="tmin">⏱</button>
+</div>
+
+<script>window.__WORDS=[];</script>
+<script>
+(function(){
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  /* ---------- theme ---------- */
+  var root=document.documentElement,saved=store.get('hn-theme');if(saved)root.dataset.theme=saved;
+  document.getElementById('theme').onclick=function(){var d=matchMedia('(prefers-color-scheme: dark)').matches;var cur=root.dataset.theme||(d?'dark':'light');root.dataset.theme=cur==='dark'?'light':'dark';store.set('hn-theme',root.dataset.theme)};
+  /* ---------- toc ---------- */
+  var chs=[].slice.call(document.querySelectorAll('section.ch')),toc=document.getElementById('toc'),links=[];
+  chs.forEach(function(ch,i){
+    var g=document.createElement('div');g.className='toc-group';
+    var a=document.createElement('a');a.href='#'+ch.id;a.className='toc-ch';a.dataset.target=ch.id;
+    a.innerHTML='<span class="no">'+String(i).padStart(2,'0')+'</span><span>'+ch.dataset.short+'</span>';
+    g.appendChild(a);links.push(a);
+    [].slice.call(ch.querySelectorAll('.card[id]')).forEach(function(c){
+      var h=c.querySelector('h3,summary');if(!h)return;
+      var s=document.createElement('a');s.href='#'+c.id;s.className='toc-sub';s.dataset.target=c.id;
+      s.textContent=h.textContent.replace(/[〔(（].*$/,'').replace(/^(練習\d+)\..*/,'$1').trim().slice(0,30);
+      if(c.tagName==='DETAILS'){s.textContent=h.textContent.replace(/〔.*$/,'').trim().slice(0,30)}
+      g.appendChild(s);links.push(s);
+    });
+    toc.appendChild(g);
+  });
+  toc.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var el=document.getElementById(a.dataset.target);if(el&&el.tagName==='DETAILS')el.open=true;document.body.classList.remove('tocopen')});
+  /* scrollspy */
+  var targets=links.map(function(l){return document.getElementById(l.dataset.target)});
+  function spy(){
+    var y=62,cur=null,curCh=null;
+    targets.forEach(function(t,i){if(!t||t.offsetParent===null)return;var r=t.getBoundingClientRect();if(r.top-y<=8){if(links[i].classList.contains('toc-ch'))curCh=i;else cur=i}});
+    links.forEach(function(l){l.classList.remove('on')});
+    if(curCh===null)curCh=0;
+    var g=links[curCh].parentNode;
+    [].slice.call(toc.children).forEach(function(x){x.classList.toggle('open',x===g)});
+    links[curCh].classList.add('on');
+    var focus=links[curCh];
+    if(cur!==null&&cur>curCh){links[cur].classList.add('on');focus=links[cur]}
+    var lr=focus.getBoundingClientRect();if(lr.top<90||lr.bottom>innerHeight-20)focus.scrollIntoView({block:'center'});
+  }
+  document.getElementById('allbtn').onclick=function(){var s=document.getElementById('side');s.classList.toggle('all');this.textContent=s.classList.contains('all')?'今の章だけ表示':'小見出しを全部表示'};
+  addEventListener('scroll',function(){requestAnimationFrame(spy)},{passive:true});spy();
+  /* jumps */
+  function goCh(i){if(i<0||i>=chs.length)return;chs[i].scrollIntoView();}
+  function curChIndex(){var idx=0;chs.forEach(function(c,i){if(c.getBoundingClientRect().top<=70)idx=i});return idx}
+  document.getElementById('kanpe').onclick=function(){goCh(0)};
+  document.getElementById('tocbtn').onclick=function(){document.body.classList.toggle('tocopen')};document.addEventListener('click',function(e){if(!document.body.classList.contains('tocopen'))return;if(e.target.closest('#side')||e.target.closest('#tocbtn'))return;document.body.classList.remove('tocopen')});
+  /* ---------- search ---------- */
+  var q=document.getElementById('q');
+  function cards(){return [].slice.call(document.querySelectorAll('.card'))}
+  function unmark(){[].slice.call(document.querySelectorAll('mark')).forEach(function(m){m.replaceWith(document.createTextNode(m.textContent))});document.body.normalize()}
+  function markIn(el,term){var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n,hits=[];while(n=w.nextNode()){if(n.nodeValue.toLowerCase().indexOf(term)>-1)hits.push(n)}
+    hits.forEach(function(t){var s=t.nodeValue,low=s.toLowerCase(),f=document.createDocumentFragment(),k=0,idx;while((idx=low.indexOf(term,k))>-1){f.appendChild(document.createTextNode(s.slice(k,idx)));var m=document.createElement('mark');m.textContent=s.slice(idx,idx+term.length);f.appendChild(m);k=idx+term.length}f.appendChild(document.createTextNode(s.slice(k)));t.replaceWith(f)})}
+  q.addEventListener('input',function(){
+    var term=q.value.trim().toLowerCase();unmark();
+    chs.forEach(function(c){c.classList.remove('hide')});
+    cards().forEach(function(c){c.classList.remove('hide');if(c.dataset.auto){c.open=false;delete c.dataset.auto}});
+    if(!term){spy();return}
+    cards().forEach(function(c){var hit=c.textContent.toLowerCase().indexOf(term)>-1;c.classList.toggle('hide',!hit);if(hit){markIn(c,term);if(c.tagName==='DETAILS'&&!c.open){c.open=true;c.dataset.auto=1}}});
+    chs.forEach(function(c){if(!c.querySelector('.card:not(.hide)'))c.classList.add('hide')});
+    scrollTo(0,0);spy();
+  });
+  /* ---------- practice log ---------- */
+  var pr=[].slice.call(document.querySelectorAll('details[id^="p"]'));
+  function count(){var dc=document.getElementById('donecount');if(!dc)return;var n=pr.filter(function(d){return store.get('hn-done-'+d.id)==='1'}).length;dc.textContent=n+' / '+pr.length+' 問';}
+  pr.forEach(function(d){var row=document.createElement('label');row.className='done-row';var cb=document.createElement('input');cb.type='checkbox';cb.checked=store.get('hn-done-'+d.id)==='1';cb.onchange=function(){store.set('hn-done-'+d.id,cb.checked?'1':'0');count()};row.appendChild(cb);row.appendChild(document.createTextNode('やった'));d.appendChild(row)});
+  count();
+  /* ---------- timer ---------- */
+  var tm=document.getElementById('timer'),tt=document.getElementById('tt'),go=document.getElementById('tgo'),left=90,base=90,iv=null;
+  function show(){var m=Math.floor(Math.abs(left)/60),s=Math.abs(left)%60;tt.textContent=(left<0?'-':'')+m+':'+String(s).padStart(2,'0');tm.classList.toggle('end',left<=0)}
+  function stop(){clearInterval(iv);iv=null;go.textContent='開始'}
+  go.onclick=function(){if(iv){stop();return}go.textContent='止める';iv=setInterval(function(){left--;show()},1000)};
+  document.getElementById('treset').onclick=function(){stop();left=base;show()};
+  [].slice.call(tm.querySelectorAll('[data-s]')).forEach(function(b){b.onclick=function(){stop();base=left=+b.dataset.s;show()}});
+  window.__startTimer=function(sec){stop();base=left=sec;show();tm.classList.remove('min');go.onclick()};
+  document.getElementById('tmin').onclick=function(){tm.classList.toggle('min')};
+  show();
+  /* ---------- お題ガチャ ---------- */
+  var WORDS=window.__WORDS||[];
+  if(document.getElementById('gword')&&WORDS.length){
+  var gw=document.getElementById('gword'),gn=document.getElementById('gnum'),glog=document.getElementById('glog'),hist=[];
+  function draw(i){var w=WORDS[i%WORDS.length];gw.textContent=w;hist.unshift(w);glog.textContent='これまで：'+hist.slice(0,12).join('・');window.__startTimer(90)}
+  document.getElementById('gdraw').onclick=function(){var n=parseInt(gn.value,10);if(!(n>=1&&n<=100)){n=1+Math.floor(Math.random()*100);gn.value=n}draw((n*37)%WORDS.length)};
+  document.getElementById('grand').onclick=function(){var n=1+Math.floor(Math.random()*100);gn.value=n;draw((n*37)%WORDS.length)};
+  }
+  /* ---------- keys ---------- */
+  document.addEventListener('keydown',function(e){
+    if(e.target===q){if(e.key==='Escape'){q.value='';q.dispatchEvent(new Event('input'));q.blur()}return}
+    if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+    if(e.key==='/'){e.preventDefault();q.focus();return}
+    if(/^[0-9]$/.test(e.key)){goCh(+e.key);return}
+    if(e.key===']'){goCh(curChIndex()+1);return}
+    if(e.key==='['){goCh(curChIndex()-1);return}
+    if(e.key==='t'){tm.classList.toggle('min');return}
+    if(e.key==='g'&&document.getElementById('grand')){document.getElementById('grand').closest('section').scrollIntoView();document.getElementById('grand').click();return}
+  });
+})();
+</script>
+</body>
+</html>

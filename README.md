@@ -20,7 +20,8 @@
 | `bin/deadline-alert` | 締切の警告（🔴🟠🟥⚪💤📝） |
 | `bin/sweep.sh`・`prompts/sweep.md`・`launchd/` | 毎朝の見回り（スクリプト・指示文・Mac の定期実行の設定） |
 | `.agents/skills/`・`.claude/` | スキル（記録・カレンダー・企業調査・候補の棚卸し・業界調査・面接準備・自己分析）、検査役、コマンド |
-| `templates/面接の前の1枚.md` | 面接の前の1枚の章立て |
+| `.agents/skills/interview-prep/` | 「〇〇の面接が決まった」と頼むと、`companies/<会社>/interviews/<段階>_準備シート.html`（カンペ・目次・検索・タイマーつきの1枚）を作るスキル。面接後の記録にも使う。見本（架空の会社）は [`examples/面接の準備シート_架空の会社.html`](examples/面接の準備シート_架空の会社.html)（ブラウザで開く） |
+| `templates/面接の前の1枚.md` | 面接の前の1枚の章立て（HTML にしない軽い版） |
 | `.agents/skills/doc-writer/` | ES・志望動機などの書類を、`self/` の素材から版を分けて書くスキル |
 | `tools/portal_check.py`・`tools/portal_read.py`・`tools/portal_login_shared.py` | **応募者ページ（マイページ）の読み取り専用の道具**（ログイン直後の画面を保存する／中に入って読む／ログイン済みのブラウザを残す）。使う前に下の「応募者ページの道具を使う前に」を読む |
 | `tools/portal_account_add.py`・`bin/portal-coverage` | 応募者ページのアカウント（URL と ID だけ）の追記・巡回の抜け確認 |
