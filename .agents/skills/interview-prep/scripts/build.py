@@ -60,3 +60,7 @@ out = pathlib.Path(a.out)
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(shell, encoding='utf-8')
 print(f'{out}  章 {n}  {len(shell) // 1024}KB  お題 {len(words)}語')
+# 枠（shell）の JS にも〔 が入るので、中身（main）だけを数える
+blank = main.count('〔')
+if blank:
+    print(f'警告: 書き込んでいない〔 〕が {blank} か所残っています。本番の前に埋めてください', file=sys.stderr)
